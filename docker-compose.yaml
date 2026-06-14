@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    container_name: linkedin-clone-postgres
+    environment:
+      POSTGRES_USER: linkedin
+      POSTGRES_PASSWORD: linkedin
+      POSTGRES_DB: postgres
+      POSTGRES_MULTIPLE_DATABASES: user_service_db,post_service_db
+      POSTGRES_MULTIPLE_EXTENSIONS: pgcrypto,uuid-ossp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U linkedin -d postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - linkdin-clone-network
+
+  neo4j:
+    image:
+      neo4j:5.26
+    restart: unless-stopped
+    container_name: linkedin-clone-neo4j
+    networks:
+      - linkdin-clone-network
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/linkedin
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "cypher-shell -u neo4j -p linkedin 'RETURN 1' || exit 1" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+
+  user-service:
+    build:
+      context: ./user-service
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    networks:
+      - linkdin-clone-network
+
+  post-service:
+    build:
+      context: ./post-service
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    networks:
+      - linkdin-clone-network
+
+  connections-service:
+    build:
+      context: ./connections-service
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    networks:
+      - linkdin-clone-network
+
+volumes:
+  postgres-data:
+  neo4j-data:
+
+networks:
+  linkdin-clone-network:
+    driver: bridge
