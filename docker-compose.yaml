@@ -48,9 +48,13 @@ services:
     build:
       context: ./user-service
     restart: unless-stopped
+    volumes:
+      - logs:/app/logs/user-service
     ports:
       - "8081:8080"
     depends_on:
+      discovery-server:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       neo4j:
@@ -62,9 +66,13 @@ services:
     build:
       context: ./post-service
     restart: unless-stopped
+    volumes:
+      - logs:/app/logs/post-service
     ports:
       - "8082:8080"
     depends_on:
+      discovery-server:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       neo4j:
@@ -76,9 +84,52 @@ services:
     build:
       context: ./connections-service
     restart: unless-stopped
+    volumes:
+      - logs:/app/logs/connections-service
     ports:
       - "8083:8080"
     depends_on:
+      discovery-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    networks:
+      - linkdin-clone-network
+
+  discovery-server:
+    build:
+      context: ./discovery-server
+    restart: unless-stopped
+    volumes:
+      - logs:/app/logs/discovery-server
+    ports:
+      - "8080:8761"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    networks:
+      - linkdin-clone-network
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://localhost:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    restart: unless-stopped
+    volumes:
+      - logs:/app/logs/api-gateway
+    ports:
+      - "8084:8080"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       neo4j:
@@ -89,6 +140,7 @@ services:
 volumes:
   postgres-data:
   neo4j-data:
+  logs:
 
 networks:
   linkdin-clone-network:

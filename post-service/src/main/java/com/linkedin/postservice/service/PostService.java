@@ -19,6 +19,9 @@ package com.linkedin.postservice.service;
  *
  */
 
+import com.linkedin.postservice.auth.AuthContextHolder;
+import com.linkedin.postservice.client.ConnectionServiceClient;
+import com.linkedin.postservice.dto.PersonDto;
 import com.linkedin.postservice.dto.PostCreateRequestDto;
 import com.linkedin.postservice.dto.PostDto;
 import com.linkedin.postservice.entity.Post;
@@ -37,6 +40,7 @@ import java.util.List;
 public class PostService {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
+    private final ConnectionServiceClient connectionServiceClient;
 
     public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
         log.info("Creating post for user: {}", userId);
@@ -48,6 +52,15 @@ public class PostService {
 
     public PostDto getPostById(Long postId) {
         log.info("Getting post by id: {}", postId);
+
+        Long userId = AuthContextHolder.getCurrentUserId();
+
+        // TODO: Remove in future
+        // calls the Connections service from the post-service and pass the user id inside the headers
+
+        List<PersonDto> personDtoList = connectionServiceClient.getFirstDegreeConnections(userId);
+
+
         return modelMapper.map(postRepository.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + postId)), PostDto.class);
     }
