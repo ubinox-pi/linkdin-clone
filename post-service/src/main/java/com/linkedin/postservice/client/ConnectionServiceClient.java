@@ -26,9 +26,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
-@FeignClient(name = "connection-service", path = "/api/v1/connections")
+@FeignClient(name = "connections-service", path = "/api/v1/connections")
 public interface ConnectionServiceClient {
 
-    @GetMapping("/{userId}/first-degree")
+    @GetMapping("/core/{userId}/first-degree")
     List<PersonDto> getFirstDegreeConnections(@PathVariable Long userId);
 }

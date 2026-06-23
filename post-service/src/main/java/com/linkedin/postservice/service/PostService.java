@@ -19,6 +19,7 @@ package com.linkedin.postservice.service;
  *
  */
 
+import com.linkedin.commonevents.PostCreated;
 import com.linkedin.postservice.auth.AuthContextHolder;
 import com.linkedin.postservice.client.ConnectionServiceClient;
 import com.linkedin.postservice.dto.PersonDto;
@@ -30,6 +31,7 @@ import com.linkedin.postservice.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -41,13 +43,40 @@ public class PostService {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
     private final ConnectionServiceClient connectionServiceClient;
+    private final KafkaTemplate<Long, PostCreated> postCreatedKafkaTemplate;
 
     public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
         log.info("Creating post for user: {}", userId);
         Post post = modelMapper.map(postCreateRequestDto, Post.class);
         post.setUserId(userId);
+        post = postRepository.save(post);
 
-        return modelMapper.map(postRepository.save(post), PostDto.class);
+        List<PersonDto> personDtoList = connectionServiceClient.getFirstDegreeConnections(userId);
+        log.info("First degree connections for user: {} are: {}", userId, personDtoList);
+
+        // sends notification to all the first degree connections
+        for (PersonDto person : personDtoList) {
+            PostCreated postCreated = new PostCreated(
+                    userId,
+                    post.getId(),
+                    person.getId(),
+                    post.getContent()
+            );
+            postCreatedKafkaTemplate.send("post-created", postCreated);
+        }
+
+        // TODO: Remove in future
+        {
+            PostCreated postCreated = new PostCreated(
+                    userId,
+                    post.getId(),
+                    1L,
+                    post.getContent()
+            );
+            postCreatedKafkaTemplate.send("post-created", postCreated);
+        }
+
+        return modelMapper.map(modelMapper.map(post, PostDto.class), PostDto.class);
     }
 
     public PostDto getPostById(Long postId) {
@@ -57,9 +86,6 @@ public class PostService {
 
         // TODO: Remove in future
         // calls the Connections service from the post-service and pass the user id inside the headers
-
-        List<PersonDto> personDtoList = connectionServiceClient.getFirstDegreeConnections(userId);
-
 
         return modelMapper.map(postRepository.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + postId)), PostDto.class);

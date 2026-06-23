@@ -33,7 +33,7 @@ public class JWTService {
 
     @Value("${jwt.secretKey}")
     private String jwtSecretKey;
-    
+
     public Long getUserIdFromToken(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(getSecretKey())

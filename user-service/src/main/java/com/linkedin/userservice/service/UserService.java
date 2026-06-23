@@ -19,6 +19,7 @@ package com.linkedin.userservice.service;
  *
  */
 
+import com.linkedin.commonevents.UserCreated;
 import com.linkedin.userservice.dto.LoginRequestDto;
 import com.linkedin.userservice.dto.SignupRequestDto;
 import com.linkedin.userservice.dto.UserDto;
@@ -30,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -42,6 +44,7 @@ public class UserService {
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
     private final JWTService jwtService;
+    private final KafkaTemplate<Long, UserCreated> userCreatedKafkaTemplate;
 
     public UserDto signup(SignupRequestDto signupRequestDto) throws BadRequestException {
 
@@ -50,7 +53,14 @@ public class UserService {
 
         User user = modelMapper.map(signupRequestDto, User.class);
         user.setPassword(passwordEncoder.encode(signupRequestDto.getPassword()));
-        userRepository.save(user);
+        user = userRepository.save(user);
+
+        UserCreated userCreated = UserCreated.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .build();
+
+        userCreatedKafkaTemplate.send("user-created", userCreated);
         return modelMapper.map(user, UserDto.class);
     }
 

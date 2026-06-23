@@ -1,0 +1,6 @@
+com\linkedin\commonevents\PostCreated$PostCreatedBuilder.class
+com\linkedin\commonevents\PostLiked$PostLikedBuilder.class
+com\linkedin\commonevents\UserCreated$UserCreatedBuilder.class
+com\linkedin\commonevents\PostCreated.class
+com\linkedin\commonevents\PostLiked.class
+com\linkedin\commonevents\UserCreated.class

@@ -19,6 +19,9 @@ package com.linkedin.postservice.service;
  *
  */
 
+import com.linkedin.commonevents.PostLiked;
+import com.linkedin.postservice.auth.AuthContextHolder;
+import com.linkedin.postservice.entity.Post;
 import com.linkedin.postservice.entity.PostLikes;
 import com.linkedin.postservice.repository.PostLikeRepository;
 import com.linkedin.postservice.repository.PostRepository;
@@ -26,7 +29,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.BadRequestException;
-import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -36,14 +39,14 @@ public class PostLikesService {
 
     private final PostLikeRepository postLikeRepository;
     private final PostRepository postRepository;
-    private final ModelMapper modelMapper;
+    private final KafkaTemplate<Long, PostLiked> kafkaTemplate;
 
     @Transactional
     public void likePost(Long postId) throws BadRequestException {
-        Long userId = 1L;
+        Long userId = AuthContextHolder.getCurrentUserId();
         log.info("User with id: {} liking the post with id: {}", userId, postId);
 
-        postRepository.findById(postId)
+        Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found with id: " + postId));
 
         boolean hasAlreadyLiked = postLikeRepository.existsByUserIdAndPostId(userId, postId);
@@ -60,12 +63,17 @@ public class PostLikesService {
         postLikeRepository.save(postLikes);
         log.info("User with id: {} liked the post with id: {}", userId, postId);
 
-        // TODO: Send notification to user
+        PostLiked postLiked = new PostLiked(
+                postId,
+                post.getUserId(),
+                userId
+        );
+        kafkaTemplate.send("post-liked", postLiked);
     }
 
     @Transactional
     public void unlikePost(Long postId) throws BadRequestException {
-        Long userId = 1L;
+        Long userId = AuthContextHolder.getCurrentUserId();
         log.info("User with id: {} unliking the post with id: {}", userId, postId);
 
         postRepository.findById(postId)
