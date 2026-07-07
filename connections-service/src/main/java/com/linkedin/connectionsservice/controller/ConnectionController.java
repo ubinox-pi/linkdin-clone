@@ -42,7 +42,7 @@ public class ConnectionController {
             @PathVariable Long userId
     ) {
         List<Person> connections = connectionService.getFirstDegreeConnections(userId);
-        return new ResponseEntity<>(connections, HttpStatus.OK);
+        return new ResponseEntity<>(connections.stream().toList(), HttpStatus.OK);
     }
 
     @PostMapping("/request/{userId}")

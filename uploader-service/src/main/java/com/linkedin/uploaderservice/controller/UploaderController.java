@@ -22,6 +22,7 @@ package com.linkedin.uploaderservice.controller;
 import com.linkedin.uploaderservice.service.UploaderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,7 +37,7 @@ public class UploaderController {
 
     private final UploaderService uploaderService;
 
-    @PostMapping
+    @PostMapping(MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> uploadFile(@RequestParam MultipartFile file) {
         String url = uploaderService.uploadFile(file);
         return new ResponseEntity<>(url, HttpStatus.CREATED);
