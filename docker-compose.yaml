@@ -225,6 +225,20 @@ services:
     networks:
       - linkedin-clone-network
 
+  uploader-service:
+    build:
+      context: ./uploader-service
+    restart: unless-stopped
+    volumes:
+      - logs:/app/logs/uploader-service
+    ports:
+      - 8086:8080
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - linkedin-clone-network
+
 volumes:
   postgres-data:
   neo4j-data:

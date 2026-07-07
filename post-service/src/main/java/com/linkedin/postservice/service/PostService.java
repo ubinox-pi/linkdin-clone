@@ -22,6 +22,7 @@ package com.linkedin.postservice.service;
 import com.linkedin.commonevents.PostCreated;
 import com.linkedin.postservice.auth.AuthContextHolder;
 import com.linkedin.postservice.client.ConnectionServiceClient;
+import com.linkedin.postservice.client.UploaderServiceClient;
 import com.linkedin.postservice.dto.PersonDto;
 import com.linkedin.postservice.dto.PostCreateRequestDto;
 import com.linkedin.postservice.dto.PostDto;
@@ -33,6 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -44,11 +46,19 @@ public class PostService {
     private final ModelMapper modelMapper;
     private final ConnectionServiceClient connectionServiceClient;
     private final KafkaTemplate<Long, PostCreated> postCreatedKafkaTemplate;
+    private final UploaderServiceClient uploaderServiceClient;
 
-    public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
+    public PostDto createPost(
+            PostCreateRequestDto postCreateRequestDto,
+            MultipartFile file
+    ) {
+        Long userId = AuthContextHolder.getCurrentUserId();
+        String imageUrl = uploaderServiceClient.uploadFile(file).getBody();
+
         log.info("Creating post for user: {}", userId);
         Post post = modelMapper.map(postCreateRequestDto, Post.class);
         post.setUserId(userId);
+        post.setImageUrl(imageUrl);
         post = postRepository.save(post);
 
         List<PersonDto> personDtoList = connectionServiceClient.getFirstDegreeConnections(userId);

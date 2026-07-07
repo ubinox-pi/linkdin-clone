@@ -22,12 +22,13 @@ package com.linkedin.postservice.controller;
 import com.linkedin.postservice.dto.PostCreateRequestDto;
 import com.linkedin.postservice.dto.PostDto;
 import com.linkedin.postservice.service.PostService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -37,12 +38,12 @@ import java.util.List;
 public class PostController {
     private final PostService postService;
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PostDto> createPost(
-            @RequestBody @Valid PostCreateRequestDto postCreateRequestDto,
-            HttpServletRequest request
+            @RequestPart("post") @Valid PostCreateRequestDto postCreateRequestDto,
+            @RequestPart("file") MultipartFile file
     ) {
-        PostDto postDto = postService.createPost(postCreateRequestDto, 1L);
+        PostDto postDto = postService.createPost(postCreateRequestDto, file);
         return new ResponseEntity<>(postDto, HttpStatus.CREATED);
     }
 
