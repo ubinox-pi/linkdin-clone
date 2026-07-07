@@ -54,15 +54,15 @@ public class ConnectionController {
 
     @PostMapping("/accept/{userId}")
     public ResponseEntity<Void> acceptConnectionRequest(@PathVariable Long userId) {
-        log.info("Sending connection request to user: {}", userId);
-        connectionService.sendConnectionRequest(userId);
+        log.info("Accepting connection request from user: {}", userId);
+        connectionService.acceptConnectionRequest(userId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PostMapping("/reject/{userId}")
     public ResponseEntity<Void> rejectConnectionRequest(@PathVariable Long userId) {
-        log.info("Sending connection request to user: {}", userId);
-        connectionService.sendConnectionRequest(userId);
+        log.info("Rejecting connection request from user: {}", userId);
+        connectionService.rejectConnectionRequest(userId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

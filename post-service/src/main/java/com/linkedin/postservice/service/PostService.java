@@ -75,17 +75,6 @@ public class PostService {
             postCreatedKafkaTemplate.send("post-created", postCreated);
         }
 
-        // TODO: Remove in future
-        {
-            PostCreated postCreated = new PostCreated(
-                    userId,
-                    post.getId(),
-                    1L,
-                    post.getContent()
-            );
-            postCreatedKafkaTemplate.send("post-created", postCreated);
-        }
-
         return modelMapper.map(modelMapper.map(post, PostDto.class), PostDto.class);
     }
 
@@ -93,10 +82,7 @@ public class PostService {
         log.info("Getting post by id: {}", postId);
 
         Long userId = AuthContextHolder.getCurrentUserId();
-
-        // TODO: Remove in future
-        // calls the Connections service from the post-service and pass the user id inside the headers
-
+        
         return modelMapper.map(postRepository.findById(postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + postId)), PostDto.class);
     }

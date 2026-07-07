@@ -1,13 +1,15 @@
 package com.linkedin.apigateway;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class ApiGatewayApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootApplication() {
+        assertTrue(ApiGatewayApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

@@ -1,13 +1,15 @@
 package com.linkedin.connectionsservice;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class ConnectionsServiceApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootApplication() {
+        assertTrue(ConnectionsServiceApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

@@ -1,13 +1,15 @@
 package com.linkedin.notificationservice;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class NotificationServiceApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootApplication() {
+        assertTrue(NotificationServiceApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

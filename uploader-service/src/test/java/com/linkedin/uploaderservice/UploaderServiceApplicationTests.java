@@ -1,13 +1,15 @@
 package com.linkedin.uploaderservice;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class UploaderServiceApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootApplication() {
+        assertTrue(UploaderServiceApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

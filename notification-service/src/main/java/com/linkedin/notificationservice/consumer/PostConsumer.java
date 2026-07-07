@@ -40,7 +40,7 @@ public class PostConsumer {
         log.info("Received post created event: {}", postCreated);
 
         String message = String.format("your connection with id: %s has created a post with id: %s",
-                postCreated.getUserId(), postCreated.getPostId());
+                postCreated.getOwnerId(), postCreated.getPostId());
 
         Notification notification = Notification.builder()
                 .userId(postCreated.getUserId())

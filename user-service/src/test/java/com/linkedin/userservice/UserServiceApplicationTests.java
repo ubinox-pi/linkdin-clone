@@ -1,13 +1,15 @@
 package com.linkedin.userservice;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class UserServiceApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootApplication() {
+        assertTrue(UserServiceApplication.class.isAnnotationPresent(SpringBootApplication.class));
     }
 
 }

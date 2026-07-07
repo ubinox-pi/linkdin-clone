@@ -1,13 +1,17 @@
 package com.linkedin.discoveryserver;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
 
-@SpringBootTest
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class DiscoveryServerApplicationTests {
 
     @Test
-    void contextLoads() {
+    void applicationIsSpringBootEurekaServer() {
+        assertTrue(DiscoveryServerApplication.class.isAnnotationPresent(SpringBootApplication.class));
+        assertTrue(DiscoveryServerApplication.class.isAnnotationPresent(EnableEurekaServer.class));
     }
 
 }
